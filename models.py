@@ -6,10 +6,8 @@ and connect to data tables.
 
 from database import Base
 
-from sqlalchemy import Column, ForeignKey, Integer, String, Table, create_engine
-from sqlalchemy.orm import declarative_base, relationship, sessionmaker
-
-Base = declarative_base()
+from sqlalchemy import Column, ForeignKey, Integer, String, Table
+from sqlalchemy.orm import relationship
 
 # Relationship tables
 
@@ -103,9 +101,3 @@ class Snack(Base):
 
     def __repr__(self):
         return f"<Snack {self.name}>"
-
-
-# ---------- Database setup ----------
-
-engine = create_engine("sqlite:///advo_snacks.db")
-Session = sessionmaker(bind=engine)

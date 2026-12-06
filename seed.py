@@ -1,14 +1,10 @@
 """
 Code to fill the database with sample data.
-Run once on an empty database: python fill_data.py
+Run it with: python seed.py
 """
 
-from database import init_db, session
-
-# Initialize our database
-init_db()
-
-from models import Base, engine, Session, Allergen, Snack
+from database import Base, engine, session, init_db
+from models import Allergen, Snack
 
 ALLERGENS = ["Milk", "Eggs", "Peanuts", "Tree Nuts", "Wheat",
              "Soy", "Sesame", "Coconut", "Corn", "Shellfish"]
@@ -39,18 +35,17 @@ SNACKS = [
 
 def seed():
     Base.metadata.drop_all(engine)    # start fresh each time you run this
-    Base.metadata.create_all(engine)
+    init_db()                         # recreate all tables
 
-    with Session() as session:
-        allergens = {name: Allergen(name=name) for name in ALLERGENS}
-        session.add_all(allergens.values())
+    allergens = {name: Allergen(name=name) for name in ALLERGENS}
+    session.add_all(allergens.values())
 
-        for name, category, contains in SNACKS:
-            snack = Snack(name=name, category=category,
-                          allergens=[allergens[a] for a in contains])
-            session.add(snack)
+    for name, category, contains in SNACKS:
+        snack = Snack(name=name, category=category,
+                      allergens=[allergens[a] for a in contains])
+        session.add(snack)
 
-        session.commit()
+    session.commit()
     print("Database seeded: 10 allergens, 20 snacks, 0 users, 0 advos.")
 
 
