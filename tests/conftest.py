@@ -9,5 +9,22 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from database import Base
+import models 
 
-pass
+
+# Gives each test its own empty, in-memory database so it doesn't touch the real database
+@pytest.fixture
+def db_session():
+    # Create a connection to a empty database that lives in RAM
+    engine = create_engine("sqlite:///:memory:")
+    # Builds the table
+    Base.metadata.create_all(engine)
+    # Opens a session
+    session = Session(engine)
+
+    # Pass session to the test; test begins to run
+    yield session  
+
+    # Closes session and deletes database
+    session.close()
+    engine.dispose()
