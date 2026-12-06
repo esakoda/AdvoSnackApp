@@ -1,11 +1,16 @@
 """
 SnackApp holds the main menu and the actions a user can pick from it.
 """
-
 from sqlalchemy import func
 
 from database import init_db, session as default_session
 from models import Advo, Allergen, User, Snack
+
+# Constants for the messages shown by verify_snack
+SAFE_MESSAGE = "This snack is safe for your advo."
+NOT_SAFE_MESSAGE = "This snack is not safe for your advo."
+NOT_FOUND_MESSAGE = "Snack not found."
+NO_ADVO_MESSAGE = "You are not in an advo."
 
 class SnackApp:
     def __init__(self, session=default_session):
@@ -89,7 +94,7 @@ class SnackApp:
 
         print("\nAllergens:")
         for number, allergen in enumerate(allergens, start=1):
-            print(f"    {number}. {allergen.name}")
+            print(f"{number}. {allergen.name}")
 
         while True:
             answer = input("Type your allergies by name, separated by commas (or press enter for none): ").strip()
@@ -140,6 +145,44 @@ class SnackApp:
             # Print current snack
             print(f"{number}. {snack.name}")
 
+    # Looks up a snack by name in the database and returns the snack row
+    def find_snack(self, name):
+        # Any captilization and spaces around the user input (name) does not matter
+        return self.session.query(Snack).filter(func.lower(Snack.name) == name.strip().lower()).first()
+
+    # Check if any of the snack's allergens match an allergy of any student in the advo; if so, return true
+    def snack_is_safe(self, snack, advo):
+        # Store the list of Allergen objects in the snack 
+        snack_allergens = set(snack.allergens)
+
+        # Go through each student in the advo
+        for student in advo.users:
+            # &: is an operation that looks for intersection
+            # By comparing two sets, it gives items that are in both sets
+            # Therefore, if it is not empty, meaning the condition is true, then there is at least one shared allergen
+            # If it is an empty set, that means none of the allergens in the snack matches any student's allergies in the advo
+            if snack_allergens & set(student.allergies):
+                return False
+        return True
+
+    # Checks a snack against everyone in the user's advo; returns the message to show. Read-only.
+    def verify_snack(self, user, snack_name):
+        # Edge Case
+        if user.advo is None:
+            return NO_ADVO_MESSAGE
+
+        # Takes user input, finds matching snack in the database, and returns the row of data into an object
+        snack = self.find_snack(snack_name)
+
+        # If the object did not exist
+        if snack is None:
+            return NOT_FOUND_MESSAGE
+
+        # Check if the snack is safe for all students in the advo
+        if self.snack_is_safe(snack, user.advo):
+            return SAFE_MESSAGE
+        return NOT_SAFE_MESSAGE
+
     def main_menu(self):
         while True:
             print(f"\n--- Main menu ({self.current_user.username}) ---")
@@ -149,10 +192,10 @@ class SnackApp:
             choice = input("Choose an option: ").strip()
 
             if choice == "1":
-                self.available_snacks
+                self.available_snacks()
             elif choice == "2":
-                # TODO: verify a snack
-                pass
+                snack_name = input("Which snack do you want to check? ")
+                print(self.verify_snack(self.current_user, snack_name))
             elif choice == "3":
                 print(f"Bye, {self.current_user.username}!")
                 self.current_user = None
