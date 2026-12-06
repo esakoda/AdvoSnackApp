@@ -2,14 +2,123 @@
 SnackApp holds the main menu and the actions a user can pick from it.
 """
 
-from database import init_db, session as default_session
-from models import Snack
+from sqlalchemy import func
 
+from database import init_db, session as default_session
+from models import Advo, Allergen, User, Snack
 
 class SnackApp:
     def __init__(self, session=default_session):
         # If there is no sessions, use the real database
         self.session = session
+        # Start app with no user logged in
+        self.current_user = None
+
+    def sign_up(self):
+        username = self.ask_new_username()
+        password = self.ask_new_password()
+        advo = self.ask_advo()
+        allergies = self.ask_allergies()
+
+        user = User(username=username, password=password, advo=advo, allergies=allergies)
+        self.session.add(user)
+        # Save user and new advo (if created)
+        self.session.commit()
+
+        self.current_user = user
+        print(f"\nWelcome, {user.username}! You're in the {advo.name} advo.")
+        if allergies:
+            print("Allergies saved: " + ", ".join(a.name for a in allergies))
+        else:
+            print("No allergies saved.")
+        return user    
+
+    def ask_new_username(self):
+        while True:
+            username = input("Choose a username: ").strip()
+            if not username:
+                print("Username can't be empty")
+                continue
+
+            # Case does not matter
+            taken = self.session.query(User).filter(func.lower(User.username) == username.lower()).first()
+            if taken:
+                print(f"Sorry, {username} is already taken. Pick another one.")
+                continue
+
+            return username
+
+    def ask_new_password(self):
+        while True:
+            password = input("Choose a password: ")
+            if not password:
+                print("Password can't be empty.")
+                continue
+
+            confirm = input("Type your password again: ")
+            if password != confirm:
+                print("Passwords didn't match. Try again.")
+                continue
+
+            return password
+
+    def ask_advo(self):
+        advos = self.session.query(Advo).order_by(Advo.name).all()
+        if advos:
+            print("Existing advos: " + ", ".join(a.name for a in advos))
+
+        while True:
+            name = input("Which advo are you in? ").strip()
+            if not name:
+                print("Advo can't be empty.")
+                continue
+
+            advo = self.session.query(Advo).filter(func.lower(Advo.name) == name.lower()).first()
+            if advo:
+                return advo
+
+            answer = input(f"There's no advo called {name} yet. Create it? (y/n) ")
+            if answer.strip().lower() == "y":
+                advo = Advo(name=name)
+                self.session.add(advo)
+                return advo
+
+    def ask_allergies(self):
+        allergens = self.session.query(Allergen).order_by(Allergen.name).all()
+
+        print("\nAllergens:")
+        for number, allergen in enumerate(allergens, start=1):
+            print(f"    {number}. {allergen.name}")
+
+        while True:
+            answer = input("Type your allergies by name, separated by commas (or press enter for none): ").strip()
+
+            if not answer:
+                return []
+
+            chosen = []
+            unknown = []
+            for item in answer.split(","):
+                item = item.strip()
+                if not item:
+                    continue
+
+                match = None
+                for allergen in allergens:
+                    if allergen.name.lower() == item.lower():
+                        match = allergen
+                        break
+
+                if match is None:
+                    unknown.append(item)
+                elif match not in chosen:
+                    chosen.append(match)
+
+            if unknown:
+                print("Not in the list: " + ", ".join(unknown) + ". Try again.")
+                continue
+            
+            return chosen
 
     # Lists all available snacks without checking if it is safe or not
     def available_snacks(self):
@@ -28,3 +137,43 @@ class SnackApp:
             # Print current snack
             print(f"{number}. {snack.name}")
 
+    def main_menu(self):
+        while True:
+            print(f"\n--- Main menu ({self.current_user.username}) ---")
+            print("1. View available snacks")
+            print("2. Verify a snack is safe")
+            print("3. Log out")
+            choice = input("Choose an option: ").strip()
+
+            if choice == "1":
+                self.available_snacks
+            elif choice == "2":
+                # TODO: verify a snack
+                pass
+            elif choice == "3":
+                print(f"Bye, {self.current_user.username}!")
+                self.current_user = None
+                return
+            else:
+                print("Please type 1, 2, or 3.")
+
+    def run(self):
+        # Shows the start menu until the user signs up or quits
+        print("Welcome to the Advo Snack App!")
+        while self.current_user is None:
+            print("\n1. Sign up")
+            print("2. Quit")
+            choice = input("Choose an option: ").strip()
+
+            if choice == "1":
+                self.sign_up()
+                self.main_menu()
+            elif choice == "2":
+                print("Bye!")
+                return
+            else:
+                print("Please type 1 or 2.")
+
+if __name__ == "__main__":
+    from database import session
+    SnackApp(session).run()
