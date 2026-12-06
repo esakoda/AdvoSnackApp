@@ -73,6 +73,7 @@ class SnackApp:
                 print("Advo can't be empty.")
                 continue
 
+            # Searches for advo in database, makes advo names lowercase so case does not matter when comparing
             advo = self.session.query(Advo).filter(func.lower(Advo.name) == name.lower()).first()
             if advo:
                 return advo
@@ -96,6 +97,7 @@ class SnackApp:
             if not answer:
                 return []
 
+            # Sorts allergies into chosen (allergens that exist in the database) or unknown (anything that doesn't match an allergen)
             chosen = []
             unknown = []
             for item in answer.split(","):
@@ -114,6 +116,7 @@ class SnackApp:
                 elif match not in chosen:
                     chosen.append(match)
 
+            # If the user enters any allergies that are not in the database, re prompt
             if unknown:
                 print("Not in the list: " + ", ".join(unknown) + ". Try again.")
                 continue
