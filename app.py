@@ -183,6 +183,23 @@ class SnackApp:
             return SAFE_MESSAGE
         return NOT_SAFE_MESSAGE
 
+    def login(self):
+        while True:
+            username = input("Username (or press enter to go back): ").strip()
+            if not username:
+                return None
+            password = input("Password: ")
+            # Query for user with username
+            user = self.session.query(User).filter(func.lower(User.username) == username.lower()).first()
+
+            # Check that user exists and that password is valid
+            if user is None or user.password != password:
+                print("Wrong username or password. Try again.")
+                continue
+            self.current_user = user
+            print(f"\nWelcome back, {user.username}!")
+            return user
+
     def main_menu(self):
         while True:
             print(f"\n--- Main menu ({self.current_user.username}) ---")
@@ -208,17 +225,22 @@ class SnackApp:
         print("Welcome to the Advo Snack App!")
         while self.current_user is None:
             print("\n1. Sign up")
-            print("2. Quit")
+            print("2. Log in")
+            print("3. Quit")
             choice = input("Choose an option: ").strip()
 
             if choice == "1":
                 self.sign_up()
                 self.main_menu()
             elif choice == "2":
+                # If login succesful enter main menu
+                if self.login():
+                    self.main_menu()
+            elif choice == "3":
                 print("Bye!")
                 return
             else:
-                print("Please type 1 or 2.")
+                print("Please type 1, 2, or 3.")
 
 if __name__ == "__main__":
     from database import session

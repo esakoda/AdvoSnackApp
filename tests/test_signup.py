@@ -1,10 +1,6 @@
 """
 Tests for the sign up feature (feature 1).
 Run them from the project folder with: python -m pytest -v
-
-The fixtures (db_session, allergens, users, app) come from conftest.py.
-sign_up() asks questions with input(), so each test uses monkeypatch
-to "type" the answers in order.
 """
 
 from sqlalchemy.orm import Session
