@@ -200,12 +200,93 @@ class SnackApp:
             print(f"\nWelcome back, {user.username}!")
             return user
 
+    # Allow user to add or delete their allergies
+    def update_allergies(self):
+            user = self.current_user
+            while True:
+                if user.allergies:
+                    print("\nYour allergies: " + ", ".join(sorted(a.name for a in user.allergies)))
+                else:
+                    print("\nYou have no allergies saved.")
+
+                print("1. Add an allergy")
+                print("2. Remove an allergy")
+                print("3. Go back")
+                choice = input("Choose an option: ").strip()
+
+                if choice == "1":
+                    self.add_allergy()
+                elif choice == "2":
+                    self.remove_allergy()
+                elif choice == "3":
+                    return
+                else:
+                    print("Please type 1, 2, or 3.")    
+
+    # Allow user to add new allergies
+    def add_allergy(self):
+        user = self.current_user
+        allergens = self.session.query(Allergen).order_by(Allergen.name).all()
+
+        # Only offer allergens that the user doesn't have
+        can_add = [a for a in allergens if a not in user.allergies]
+        if not can_add:
+            print("You already have every allergen in the list.")
+            return
+        print("You can add: " + ", ".join(a.name for a in can_add))
+
+        name = input("Type one allergy to add (or press Enter to cancel): ").strip()
+        if not name:
+            return
+
+        # Find the allergen with that name (capitals don't matter)
+        match = None
+        for allergen in allergens: 
+            if allergen.name.lower() == name.lower():
+                match = allergen
+                break
+
+        if match is None:
+            print(f"{name} is not in the list.")
+        elif match in user.allergies:
+            print(f"{match.name} is already one of your allergies.")
+        else:
+            user.allergies.append(match)
+            self.session.commit()
+            print(f"Added {match.name}.")
+
+    # Allow user to remove allergies they no longer have
+    def remove_allergy(self):
+        user = self.current_user
+        if not user.allergies:
+            print("You have no allergies to remove.")
+            return
+
+        name = input("Type one allergy to remove (or press Enter to cancel): ").strip()
+        if not name:
+            return
+
+        # Look only in this user's alleries (capitals dont matter)
+        match = None
+        for allergen in user.allergies:
+            if allergen.name.lower() == name.lower():
+                match = allergen
+                break
+
+        if match is None:
+            print(f"{name} is not one of your allergies.")
+        else:
+            user.allergies.remove(match)
+            self.session.commit()
+            print(f"Removed {match.name}.")
+
     def main_menu(self):
         while True:
             print(f"\n--- Main menu ({self.current_user.username}) ---")
             print("1. View available snacks")
             print("2. Verify a snack is safe")
-            print("3. Log out")
+            print("3. Update allergies")
+            print("4. Log out")
             choice = input("Choose an option: ").strip()
 
             if choice == "1":
@@ -214,6 +295,8 @@ class SnackApp:
                 snack_name = input("Which snack do you want to check? ")
                 print(self.verify_snack(self.current_user, snack_name))
             elif choice == "3":
+                self.update_allergies()
+            elif choice == "4":
                 print(f"Bye, {self.current_user.username}!")
                 self.current_user = None
                 return
