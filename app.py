@@ -203,24 +203,25 @@ class SnackApp:
     # Allow user to add or delete their allergies
     def update_allergies(self):
             user = self.current_user
-            if user.allergies:
-                print("\nYour allergies: " + ", ".join(sorted(a.name for a in user.allergies)))
-            else:
-                print("\nYou have no allergies saved.")
+            while True:
+                if user.allergies:
+                    print("\nYour allergies: " + ", ".join(sorted(a.name for a in user.allergies)))
+                else:
+                    print("\nYou have no allergies saved.")
 
-            print("1. Add an allergy")
-            print("2. Remove an allergy")
-            print("3. Go back")
-            choice = input("Choose an option: ").strip()
+                print("1. Add an allergy")
+                print("2. Remove an allergy")
+                print("3. Go back")
+                choice = input("Choose an option: ").strip()
 
-            if choice == "1":
-                self.add_allergy()
-            elif choice == "2":
-                self.remove_allergy()
-            elif choice == "3":
-                return
-            else:
-                print("Please type 1, 2, or 3.")    
+                if choice == "1":
+                    self.add_allergy()
+                elif choice == "2":
+                    self.remove_allergy()
+                elif choice == "3":
+                    return
+                else:
+                    print("Please type 1, 2, or 3.")    
 
     # Allow user to add new allergies
     def add_allergy(self):
@@ -248,7 +249,7 @@ class SnackApp:
         if match is None:
             print(f"{name} is not in the list.")
         elif match in user.allergies:
-            print(f"{match.name} is already one your allergies.")
+            print(f"{match.name} is already one of your allergies.")
         else:
             user.allergies.append(match)
             self.session.commit()
