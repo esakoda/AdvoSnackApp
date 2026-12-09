@@ -12,6 +12,10 @@ NOT_SAFE_MESSAGE = "This snack is not safe for your advo."
 NOT_FOUND_MESSAGE = "Snack not found."
 NO_ADVO_MESSAGE = "You are not in an advo."
 
+# Constants for the messages shown by check_my_allergens
+NO_MATCH_MESSAGE = "This snack has none of your allergens."
+MATCH_MESSAGE = "This snack contains your allergens: "
+
 class SnackApp:
     def __init__(self, session=default_session):
         # If there is no sessions, use the real database
@@ -183,6 +187,28 @@ class SnackApp:
             return SAFE_MESSAGE
         return NOT_SAFE_MESSAGE
 
+    # Returns the snack's allergens that this user is allergic to, sorted by name
+    def matching_allergens(self, user, snack):
+        # Set intersection to keep only allergens that are in both the snack and the user's allergies
+        shared = set(snack.allergens) & set(user.allergies)
+        return sorted(shared, key=lambda a: a.name)
+
+    # Compares one snack against only the user's own allergies; returns the message to show. Read-only.
+    def check_my_allergens(self, user, snack_name):
+        # Select a snack
+        snack = self.find_snack(snack_name)
+
+        # If snack does not exist
+        if snack is None:
+            return NOT_FOUND_MESSAGE
+
+        # Match the same allergens that the user is allergic to and is in the snack
+        matches = self.matching_allergens(user, snack)
+        # Returns either safe snack or the allergens that are present that are not safe
+        if not matches:
+            return NO_MATCH_MESSAGE
+        return MATCH_MESSAGE + ", ".join(a.name for a in matches)
+
     def login(self):
         while True:
             username = input("Username (or press enter to go back): ").strip()
@@ -285,8 +311,9 @@ class SnackApp:
             print(f"\n--- Main menu ({self.current_user.username}) ---")
             print("1. View available snacks")
             print("2. Verify a snack is safe")
-            print("3. Update allergies")
-            print("4. Log out")
+            print("3. Check a snack against my allergies")
+            print("4. Update allergies")
+            print("5. Log out")
             choice = input("Choose an option: ").strip()
 
             if choice == "1":
@@ -295,13 +322,16 @@ class SnackApp:
                 snack_name = input("Which snack do you want to check? ")
                 print(self.verify_snack(self.current_user, snack_name))
             elif choice == "3":
-                self.update_allergies()
+                snack_name = input("Which snack do you want to check? ")
+                print(self.check_my_allergens(self.current_user, snack_name))
             elif choice == "4":
+                self.update_allergies()
+            elif choice == "5":
                 print(f"Bye, {self.current_user.username}!")
                 self.current_user = None
                 return
             else:
-                print("Please type 1, 2, or 3.")
+                print("Please type 1, 2, 3, 4, or 5.")
 
     def run(self):
         # Shows the start menu until the user signs up or quits
