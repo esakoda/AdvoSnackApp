@@ -90,13 +90,11 @@ class Snack(Base):
 
     id = Column(Integer, primary_key=True)
     name = Column(String, unique=True, nullable=False)
-    category = Column(String)
 
     allergens = relationship("Allergen", secondary=snack_allergens, back_populates="snacks")
 
-    def __init__(self, name, category=None, allergens=None):
+    def __init__(self, name, allergens=None):
         self.name = name
-        self.category = category
         self.allergens = allergens if allergens is not None else []
 
     def __repr__(self):
