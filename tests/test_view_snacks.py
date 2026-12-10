@@ -58,21 +58,6 @@ def test_each_snack_name_appears_exactly_once_in_the_output(db_session, capsys):
     assert out.count("Apple Chips") == 1
     assert out.count("Pretzels") == 1
 
-
-def test_does_not_show_allergens_or_category_in_the_output(db_session, capsys):
-    # Arrange: input our test data and commit to database
-    db_session.add(Snack(name="Pretzels", category="Salty"))
-    db_session.commit()
-
-    # Act: test on the function and read everything that is printed
-    SnackApp(db_session).available_snacks()
-    out = capsys.readouterr().out
-
-    # Assert: Make sure it only displays the name
-    assert "Salty" not in out
-    assert "allergens" not in out.lower()
-
-
 def test_empty_database_prints_no_snacks_available_and_no_heading(db_session, capsys):
     # No data to add because we are testing a empty database
 

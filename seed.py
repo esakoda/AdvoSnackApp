@@ -10,26 +10,26 @@ ALLERGENS = ["Milk", "Eggs", "Peanuts", "Tree Nuts", "Wheat",
              "Soy", "Sesame", "Coconut", "Corn", "Shellfish"]
 
 SNACKS = [
-    ("Dark Chocolate Peanut Butter Cups", "Sweet", ["Milk", "Peanuts", "Soy"]),
-    ("Peanut Butter Filled Pretzels", "Salty", ["Wheat", "Peanuts"]),
-    ("Joe-Joe's Chocolate Sandwich Cookies", "Sweet", ["Wheat", "Soy"]),
-    ("Dark Chocolate Covered Almonds", "Sweet", ["Milk", "Tree Nuts", "Soy"]),
-    ("Chili & Lime Rolled Corn Tortilla Chips", "Salty", ["Corn"]),
-    ("Elote Corn Chip Dippers", "Salty", ["Corn", "Milk"]),
-    ("Partially Popped Popcorn", "Salty", ["Corn"]),
-    ("Roasted Seaweed Snack", "Salty", ["Sesame"]),
-    ("Plantain Chips", "Salty", []),
-    ("Unsweetened Dried Mango", "Fruit", []),
-    ("Speculoos Cookies", "Sweet", ["Wheat", "Soy"]),
-    ("Chocolate Chip Dunkers", "Sweet", ["Wheat", "Milk", "Eggs", "Soy"]),
-    ("Toasted Coconut Chips", "Sweet", ["Coconut"]),
-    ("Thai Lime & Chili Cashews", "Salty", ["Tree Nuts"]),
-    ("White Cheddar Corn Puffs", "Salty", ["Corn", "Milk"]),
-    ("Pita Bite Crackers", "Salty", ["Wheat"]),
-    ("Almond Windmill Cookies", "Sweet", ["Wheat", "Tree Nuts", "Soy"]),
-    ("Scandinavian Swimmers", "Sweet", ["Corn"]),
-    ("Rice Cracker Medley", "Salty", ["Wheat", "Soy", "Sesame"]),
-    ("Crispy Crunchy Chocolate Chip Cookies", "Sweet", ["Wheat", "Milk", "Eggs", "Soy"]),
+    ("Dark Chocolate Peanut Butter Cups", ["Milk", "Peanuts", "Soy"]),
+    ("Peanut Butter Filled Pretzels", ["Wheat", "Peanuts"]),
+    ("Joe-Joe's Chocolate Sandwich Cookies", ["Wheat", "Soy"]),
+    ("Dark Chocolate Covered Almonds", ["Milk", "Tree Nuts", "Soy"]),
+    ("Chili & Lime Rolled Corn Tortilla Chips", ["Corn"]),
+    ("Elote Corn Chip Dippers", ["Corn", "Milk"]),
+    ("Partially Popped Popcorn", ["Corn"]),
+    ("Roasted Seaweed Snack", ["Sesame"]),
+    ("Plantain Chips", []),
+    ("Unsweetened Dried Mango", []),
+    ("Speculoos Cookies", ["Wheat", "Soy"]),
+    ("Chocolate Chip Dunkers", ["Wheat", "Milk", "Eggs", "Soy"]),
+    ("Toasted Coconut Chips", ["Coconut"]),
+    ("Thai Lime & Chili Cashews", ["Tree Nuts"]),
+    ("White Cheddar Corn Puffs", ["Corn", "Milk"]),
+    ("Pita Bite Crackers", ["Wheat"]),
+    ("Almond Windmill Cookies", ["Wheat", "Tree Nuts", "Soy"]),
+    ("Scandinavian Swimmers", ["Corn"]),
+    ("Rice Cracker Medley", ["Wheat", "Soy", "Sesame"]),
+    ("Crispy Crunchy Chocolate Chip Cookies", ["Wheat", "Milk", "Eggs", "Soy"]),
 ]
 
 
@@ -40,9 +40,8 @@ def seed():
     allergens = {name: Allergen(name=name) for name in ALLERGENS}
     session.add_all(allergens.values())
 
-    for name, category, contains in SNACKS:
-        snack = Snack(name=name, category=category,
-                      allergens=[allergens[a] for a in contains])
+    for name, contains in SNACKS:
+        snack = Snack(name=name, allergens=[allergens[a] for a in contains])
         session.add(snack)
 
     session.commit()
